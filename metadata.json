@@ -1,0 +1,6 @@
+{
+  "name": "FormSmart",
+  "description": "FormSmart by Hamdani - Generator soal otomatis dari dokumen Word, simbol matematika, dan AI ke Google Form dengan kustomisasi tema dan publikasi langsung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
