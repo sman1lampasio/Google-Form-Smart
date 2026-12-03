@@ -19,6 +19,16 @@ interface Step1UploadProps {
   onDataLoaded: (formData: FormDataState) => void;
 }
 
+async function parseApiJson(res: Response) {
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'Fitur AI memerlukan server backend aktif. Pada hosting statis (seperti GitHub Pages), silakan gunakan Upload Word (.docx) atau tab Tempel Teks dengan format 1. Soal... A. Opsi...'
+    );
+  }
+  return res.json();
+}
+
 export const Step1Upload: React.FC<Step1UploadProps> = ({ onDataLoaded }) => {
   const [activeTab, setActiveTab] = useState<'upload' | 'ai' | 'paste'>('upload');
   const [isDragging, setIsDragging] = useState(false);
@@ -66,7 +76,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({ onDataLoaded }) => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ rawText: extractedText }),
         });
-        const json = await response.json();
+        const json = await parseApiJson(response);
         if (json.success && json.data.questions?.length > 0) {
           onDataLoaded({
             title: json.data.title || file.name.replace(/\.docx$/i, ''),
@@ -146,7 +156,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({ onDataLoaded }) => {
         }),
       });
 
-      const resData = await res.json();
+      const resData = await parseApiJson(res);
       if (!res.ok || !resData.success) {
         throw new Error(resData.error || 'Gagal menghasilkan soal dari AI.');
       }
@@ -202,7 +212,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({ onDataLoaded }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rawText: pastedText }),
       });
-      const data = await res.json();
+      const data = await parseApiJson(res);
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Format teks tidak dapat diidentifikasi.');
       }
